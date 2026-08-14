@@ -8,9 +8,19 @@
 }
 
 /* -- Iconos -------------------------------------------------------------- */
+/* opacity:0 por defecto: cubre el hueco entre el HTML ya renderizado por el
+   servidor y el momento en que el JS coloca los iconos, para que nunca se
+   vean amontonados en el centro (ver Hero.js, gsap.set(fieldRef...)). */
 .field {
   position: absolute;
   inset: 0;
+  opacity: 0;
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
 }
 
 .iconOuter {
@@ -58,6 +68,13 @@
   position: absolute;
   max-width: clamp(220px, 62vw, 560px);
   text-align: center;
+}
+
+/* opacity:0 por defecto, igual que .field: evita ver el segundo texto sin
+   dividir en líneas ocultas mientras se espera a que SplitText lo enmascare
+   (ver Hero.js, onSplit de title2Split). */
+.textGroupSecondary {
+  opacity: 0;
 }
 
 .title {

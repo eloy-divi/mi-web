@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import Image from 'next/image';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -9,6 +9,12 @@ import { SplitText } from 'gsap/SplitText';
 import styles from './Hero.module.css';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
+
+// useLayoutEffect no hace nada en el servidor (y React avisa por consola si
+// se usa tal cual en un componente que también se renderiza en SSR). Aquí
+// hace falta la variante síncrona en cliente: posiciona los iconos antes del
+// primer pintado para que nunca se vean amontonados en el centro.
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 const ICONS = [
   'bigquery',
@@ -30,14 +36,17 @@ const ICONS = [
 
 export default function Hero() {
   const sectionRef = useRef(null);
+  const fieldRef = useRef(null);
+  const ringRef = useRef(null);
   const outerRefs = useRef([]);
   const innerRefs = useRef([]);
   const textGroupRef = useRef(null);
   const titleRef = useRef(null);
   const subtitleRef = useRef(null);
   const title2Ref = useRef(null);
+  const title2GroupRef = useRef(null);
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const section = sectionRef.current;
     const outers = outerRefs.current.filter(Boolean);
     const inners = innerRefs.current.filter(Boolean);
@@ -50,10 +59,6 @@ export default function Hero() {
     let line = [];
     let circle = [];
     let circleRotation = [];
-    let arc = [];
-    let arcRotation = [];
-    let arcScale = 1;
-    let exitLine = [];
 
     const computeLayouts = () => {
       const w = section.offsetWidth;
@@ -76,7 +81,7 @@ export default function Hero() {
       // El radio se calcula a partir del tamaño real del bloque de texto
       // inicial (título + subtítulo) para que el anillo de iconos lo rodee
       // sin taparlo. El segundo texto solo aparece cuando los iconos ya
-      // están en el arco, así que no participa en este cálculo.
+      // están formando el círculo, así que no participa en este cálculo.
       const textBox = textGroupRef.current?.getBoundingClientRect();
       const textHalfDiagonal = textBox
         ? Math.hypot(textBox.width / 2, textBox.height / 2)
@@ -105,41 +110,32 @@ export default function Hero() {
         const angle = (i / n) * Math.PI * 2 + circleAngleStart;
         return (angle * 180) / Math.PI + 90;
       });
-
-      // La línea final siempre usa el ancho disponible completo; si con el
-      // tamaño normal del icono no entran los 15 con una separación decente,
-      // se ajusta el tamaño para que quepan sin superponerse (ver
-      // buildScrollTimeline). Con espacio de sobra los iconos CRECEN al
-      // formar la línea (hasta 1.4x).
-      const maxSpread = Math.min(w * 0.92, 980);
-      const gapAvailable = maxSpread / (n - 1);
-      const noOverlapCap = gapAvailable / (iconSize * 1.1);
-      arcScale = Math.min(1.4, Math.max(0.6, noOverlapCap));
-      const spread = maxSpread;
-      const lineY = h / 2 - Math.max(iconSize * 1.1, 56);
-      arc = outers.map((_, i) => {
-        const t = n === 1 ? 0.5 : i / (n - 1);
-        return { x: -spread / 2 + t * spread, y: lineY };
-      });
-      // Los iconos quedan derechos (rotación 0) en la línea final. Se ajusta
-      // al camino más corto desde circleRotation (que recorre 0-360°) para
-      // evitar un giro largo/brusco al empezar el desenrollado.
-      arcRotation = outers.map((_, i) => {
-        const from = circleRotation[i];
-        const delta = (((0 - from + 180) % 360) + 360) % 360 - 180;
-        return from + delta;
-      });
-      // Tras formar la línea, todo el grupo se desliza hacia la izquierda
-      // lo suficiente para que hasta el icono más a la derecha quede fuera
-      // del viewport (el overflow:hidden de .hero hace el resto).
-      const exitShift = spread + w;
-      exitLine = outers.map((_, i) => ({
-        x: arc[i].x - exitShift,
-        y: lineY,
-      }));
     };
 
     computeLayouts();
+
+    // Se aplica ya (síncrono, antes del primer pintado gracias a
+    // useIsomorphicLayoutEffect) para que los iconos nunca se vean
+    // amontonados en el centro mientras se espera a document.fonts.ready
+    // para construir la animación de entrada. .field arranca con opacity:0
+    // por CSS (ver Hero.module.css) para cubrir también el hueco entre el
+    // HTML que llega ya renderizado desde el servidor y el momento en que
+    // React hidrata y este efecto llega a ejecutarse.
+    if (reduceMotion) {
+      gsap.set(outers, {
+        x: (i) => circle[i].x,
+        y: (i) => circle[i].y,
+        rotation: (i) => circleRotation[i],
+      });
+    } else {
+      gsap.set(outers, {
+        x: (i) => scatter[i].x,
+        y: (i) => scatter[i].y,
+        rotation: (i) => scatter[i].rotation,
+      });
+      gsap.set(inners, { opacity: 0 });
+    }
+    gsap.set(fieldRef.current, { opacity: 1 });
 
     let textRevealed = reduceMotion;
     const onLinesSplit = (splitInstance) => {
@@ -180,7 +176,7 @@ export default function Hero() {
         duration: 0.4,
         ease: 'none',
         stagger: 0.04,
-      }, 0.9);
+      }, 0.3);
       title2Tweens = [tween];
       return tween;
     };
@@ -190,6 +186,10 @@ export default function Hero() {
       autoSplit: true,
       onSplit: (splitInstance) => {
         gsap.set(splitInstance.lines, { yPercent: 100 });
+        // El contenedor arranca con opacity:0 por CSS (igual que .field) y
+        // solo se revela aquí, una vez sus líneas ya están enmascaradas: así
+        // nunca se ve el texto sin dividir en líneas ocultas.
+        gsap.set(title2GroupRef.current, { opacity: 1 });
         if (scrollTlRef) {
           buildTitle2Tween(splitInstance);
           // Un hijo agregado a un timeline que ya tenía progreso no se
@@ -210,10 +210,25 @@ export default function Hero() {
     let cancelled = false;
     let ctx = null;
 
-    document.fonts.ready.then(() => {
-      if (cancelled) return;
-
+    const startIntro = () => {
       ctx = gsap.context((self) => {
+        // Rotación continua en bucle del anillo de iconos (todo el conjunto
+        // gira como un cuerpo rígido: cada icono conserva su ángulo relativo
+        // dentro del círculo, así que la inclinación "pétalo" ya calculada en
+        // circleRotation sigue viéndose tangencial mientras gira). Arranca en
+        // cuanto el círculo termina de formarse y se acelera progresivamente
+        // durante el scroll (ver onUpdate en buildScrollTimeline) en vez de
+        // detenerse en seco.
+        let loopTween = null;
+        const startLoop = () => {
+          loopTween = gsap.to(ringRef.current, {
+            rotation: '+=360',
+            duration: 34,
+            ease: 'none',
+            repeat: -1,
+          });
+        };
+
         // Creado solo cuando los iconos ya están en su posición de círculo:
         // si el ScrollTrigger (scrub) se crea antes, su render inicial a
         // progreso 0 captura el valor "from" en ese instante y lo reimpone
@@ -223,26 +238,30 @@ export default function Hero() {
             scrollTrigger: {
               trigger: section,
               start: 'top top',
-              end: '+=150%',
+              end: '+=60%',
               scrub: 0.6,
               pin: true,
               anticipatePin: 1,
             },
           });
 
-          // El círculo se desenrolla hacia la línea horizontal inferior: los
-          // iconos crecen (o se ajustan si no hay espacio, ver arcScale),
-          // quedan derechos y el stagger en orden de índice (= orden
-          // alrededor del círculo) hace que el desenrollado sea
-          // secuencial/direccional, no simultáneo.
+          // El anillo se acelera con el progreso del scroll (hasta 2.5x),
+          // en vez de detenerse en cuanto se empieza a scrollear.
+          scrollTl.eventCallback('onUpdate', () => {
+            if (loopTween) loopTween.timeScale(1 + scrollTl.progress() * 1.5);
+          });
+
+          // Los iconos se alejan del centro (radialmente hacia fuera desde su
+          // posición en el círculo) y se desvanecen, igual que el texto, para
+          // dar paso al segundo texto.
           scrollTl.to(outers, {
-            x: (i) => arc[i].x,
-            y: (i) => arc[i].y,
-            rotation: (i) => arcRotation[i],
-            scale: arcScale,
-            duration: 1,
-            ease: 'none',
-            stagger: 0.03,
+            x: (i) => circle[i].x * 2.2,
+            y: (i) => circle[i].y * 2.2,
+            scale: 1.4,
+            opacity: 0,
+            duration: 0.6,
+            ease: 'power1.in',
+            stagger: 0.02,
           }, 0);
 
           scrollTl.to([titleRef.current, subtitleRef.current], {
@@ -254,42 +273,24 @@ export default function Hero() {
 
           scrollTlRef = scrollTl;
           buildTitle2Tween(title2Split);
-
-          // Una vez formada la línea y revelado el segundo texto, todo el
-          // grupo se desliza y desaparece por la izquierda (clip natural del
-          // overflow:hidden de .hero).
-          scrollTl.to(outers, {
-            x: (i) => exitLine[i].x,
-            duration: 0.7,
-            ease: 'power1.in',
-          }, 1.55);
         };
 
         if (reduceMotion) {
-          gsap.set(outers, {
-            x: (i) => circle[i].x,
-            y: (i) => circle[i].y,
-            rotation: (i) => circleRotation[i],
-          });
           buildScrollTimeline();
         } else {
-          gsap.set(outers, {
-            x: (i) => scatter[i].x,
-            y: (i) => scatter[i].y,
-            rotation: (i) => scatter[i].rotation,
-          });
-          gsap.set(inners, { opacity: 0 });
-
           const intro = gsap.timeline({
             delay: 0.2,
-            onComplete: () => self.add(buildScrollTimeline),
+            onComplete: () => {
+              startLoop();
+              self.add(buildScrollTimeline);
+            },
           });
 
           intro.to(inners, {
             opacity: 1,
-            duration: 0.9,
+            duration: 1.3,
             ease: 'power2.out',
-            stagger: { each: 0.03, from: 'random' },
+            stagger: { each: 0.05, from: 'random' },
             onComplete: () => gsap.set(inners, { clearProps: 'opacity' }),
           }, 0);
 
@@ -300,7 +301,7 @@ export default function Hero() {
             duration: 0.9,
             ease: 'power3.inOut',
             stagger: 0.015,
-          }, 0.65);
+          }, 0.9);
 
           intro.to(outers, {
             x: (i) => circle[i].x,
@@ -334,6 +335,10 @@ export default function Hero() {
           }, [], '-=0.5');
         }
       }, section);
+    };
+
+    document.fonts.ready.then(() => {
+      if (!cancelled) startIntro();
     });
 
     let resizeTimeout;
@@ -359,28 +364,30 @@ export default function Hero() {
 
   return (
     <section ref={sectionRef} className={styles.hero}>
-      <div className={styles.field} aria-hidden="true">
-        {ICONS.map((name, i) => (
-          <div
-            key={name}
-            className={styles.iconOuter}
-            ref={(el) => { outerRefs.current[i] = el; }}
-          >
-            <span
-              className={styles.iconInner}
-              ref={(el) => { innerRefs.current[i] = el; }}
+      <div ref={fieldRef} className={styles.field} aria-hidden="true">
+        <div className={styles.ring} ref={ringRef}>
+          {ICONS.map((name, i) => (
+            <div
+              key={name}
+              className={styles.iconOuter}
+              ref={(el) => { outerRefs.current[i] = el; }}
             >
-              <Image
-                src={`/icons/${name}.png`}
-                alt=""
-                width={56}
-                height={56}
-                sizes="(max-width: 480px) 32px, (max-width: 900px) 44px, 56px"
-                className={styles.icon}
-              />
-            </span>
-          </div>
-        ))}
+              <span
+                className={styles.iconInner}
+                ref={(el) => { innerRefs.current[i] = el; }}
+              >
+                <Image
+                  src={`/icons/${name}.png`}
+                  alt=""
+                  width={56}
+                  height={56}
+                  sizes="(max-width: 480px) 32px, (max-width: 900px) 44px, 56px"
+                  className={styles.icon}
+                />
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
 
       <div className={styles.textLayer}>
@@ -393,7 +400,7 @@ export default function Hero() {
             Combino las mejores herramientas para hacer crecer tus anuncios.
           </p>
         </div>
-        <div className={styles.textGroup}>
+        <div ref={title2GroupRef} className={`${styles.textGroup} ${styles.textGroupSecondary}`}>
           <h2 ref={title2Ref} className={`${styles.title} ${styles.titleMedium}`}>
             Ayudo a <span className={styles.accentUnderline}>agencias y empresas</span> a
             generar más oportunidades de negocio mediante{' '}

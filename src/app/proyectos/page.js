@@ -1,10 +1,9 @@
-import BubbleMenu from "../../components/BubbleMenu";
-import { MENU_ITEMS } from "../../components/menuItems";
+import FloatingMenu from "../../components/FloatingMenu";
 
 export default function Proyectos() {
   return (
     <>
-      <BubbleMenu items={MENU_ITEMS} />
+      <FloatingMenu />
       <main>
         <h1>Proyectos</h1>
       </main>

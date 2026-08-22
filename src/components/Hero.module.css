@@ -4,7 +4,7 @@
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
-  background: var(--color-inverse);
+  background: rgba(255, 255, 255, 0.3);
 }
 
 /* -- Iconos -------------------------------------------------------------- */
@@ -93,7 +93,8 @@
 }
 
 .titleMedium {
-  font-weight: 500;
+  font-weight: 400;
+  font-size: clamp(18px, 3.8vw, 40px);
 }
 
 .subtitle {
@@ -105,11 +106,4 @@
 
 .subtitleSecondary {
   color: #888888;
-}
-
-.accentUnderline {
-  text-decoration: underline;
-  text-decoration-color: var(--color-accent);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
 }

@@ -1,12 +1,29 @@
-import BubbleMenu from "../../components/BubbleMenu";
-import { MENU_ITEMS } from "../../components/menuItems";
+import DotGrid from "../../components/DotGrid";
+import FloatingMenu from "../../components/FloatingMenu";
 import Hero from "../../components/Hero";
+import PresentationSection from "../../components/PresentationSection";
 
 export default function Inicio() {
   return (
     <>
-      <BubbleMenu items={MENU_ITEMS} />
+      <DotGrid />
+      <FloatingMenu />
       <Hero />
+      <PresentationSection />
+      {/* Placeholder temporal: solo para dar recorrido de scroll debajo de
+          PresentationSection y poder ver/ajustar su efecto con margen.
+          Quitar cuando haya contenido real ahí debajo. */}
+      <section
+        style={{
+          height: '150vh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          color: 'var(--color-secondary)',
+        }}
+      >
+        Próximo contenido
+      </section>
     </>
   );
 }

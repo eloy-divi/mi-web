@@ -1,0 +1,49 @@
+.highlight {
+  position: relative;
+  display: inline-block;
+  white-space: normal;
+}
+
+/* --mark-progress (0 a 1) controla cuánto trazo del rotulador está
+   "pintado", como un swipe de izquierda a derecha. Por defecto vale 1
+   (marcador estático, visible entero) para que el componente siga
+   sirviendo suelto sin animación; Hero.js lo anima desde fuera (ver
+   getMarkEls) para dibujarlo después de que el texto ya se haya
+   revelado. */
+.mark {
+  --mark-progress: 1;
+  position: absolute;
+  top: 0.1em;
+  bottom: 0.08em;
+  left: -0.18em;
+  right: -0.18em;
+  background: var(--color-accent);
+  transform: skewX(-8deg) scaleX(var(--mark-progress));
+  transform-origin: left center;
+  border-radius: 1px;
+  z-index: 0;
+}
+
+.text {
+  position: relative;
+  z-index: 1;
+  font-weight: 400;
+  color: var(--color-primary);
+}
+
+/* Raya animable bajo el texto. Se pinta con background-image (en vez de un
+   ::after/absolute) porque background-image sí se reparte de forma continua
+   cuando el texto ocupa varias líneas; con un bloque absoluto, un span que
+   envuelve una frase que hace wrap solo se dibujaría bajo la primera línea
+   (o rompería el layout, como un <br> antes de lo que venga después). El
+   ancho se controla con la custom property --underline-progress (0 a 1),
+   animada desde fuera (ver Hero.js) para que se dibuje de izquierda a
+   derecha después de que el texto ya se haya revelado. */
+.underlineText {
+  --underline-progress: 0;
+  background-image: linear-gradient(var(--color-accent), var(--color-accent));
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  background-size: calc(var(--underline-progress) * 100%) 0.09em;
+  padding-bottom: 0.08em;
+}

@@ -6,6 +6,8 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 
+import HighlightText from './HighlightText';
+import highlightStyles from './HighlightText.module.css';
 import styles from './Hero.module.css';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -169,8 +171,17 @@ export default function Hero() {
     // por completo; matar solo "el último" dejaba tweens huérfanos vivos
     // apuntando a líneas ya desmontadas.
     let title2Tweens = [];
+    // SplitText (type: 'lines') reparte el contenido en fragmentos por línea:
+    // una frase de HighlightText que cruzara un salto de línea terminaría en
+    // varios spans ".mark" independientes, así que el trazo no puede
+    // animarse con una única ref (queda obsoleta en cuanto SplitText
+    // reconstruye el DOM) — hay que volver a consultarlos por clase cada vez
+    // que se (re)parte el texto y animarlos todos a la vez.
+    let markTweens = [];
+    const getMarkEls = () => title2Ref.current.querySelectorAll(`.${highlightStyles.mark}`);
     const buildTitle2Tween = (splitInstance) => {
       title2Tweens.forEach((t) => t.kill());
+      markTweens.forEach((t) => t.kill());
       const tween = scrollTlRef.to(splitInstance.lines, {
         yPercent: 0,
         duration: 0.4,
@@ -178,6 +189,19 @@ export default function Hero() {
         stagger: 0.04,
       }, 0.3);
       title2Tweens = [tween];
+
+      // El rotulador se "pinta" de izquierda a derecha (0 -> 1) justo
+      // después de que las líneas de arriba terminan de revelarse
+      // (0.3 + 0.4 = 0.7), no a la vez que el texto.
+      const markEls = getMarkEls();
+      gsap.set(markEls, { '--mark-progress': 0 });
+      const markTween = scrollTlRef.to(markEls, {
+        '--mark-progress': 1,
+        duration: 0.25,
+        ease: 'none',
+      }, 0.7);
+      markTweens = [markTween];
+
       return tween;
     };
     const title2Split = SplitText.create(title2Ref.current, {
@@ -273,6 +297,15 @@ export default function Hero() {
 
           scrollTlRef = scrollTl;
           buildTitle2Tween(title2Split);
+
+          // El pin de esta sección inserta un "spacer" que añade una buena
+          // porción de scroll extra al documento. Ese spacer se crea aquí,
+          // de forma asíncrona (tras fonts.ready + la intro), así que
+          // cualquier otro ScrollTrigger de la página (p. ej. el de
+          // PresentationSection) que se haya creado antes tiene posiciones
+          // calculadas contra un documento más corto del que hay ahora.
+          // Forzamos un refresh global para que todos recalculen.
+          ScrollTrigger.refresh();
         };
 
         if (reduceMotion) {
@@ -402,9 +435,9 @@ export default function Hero() {
         </div>
         <div ref={title2GroupRef} className={`${styles.textGroup} ${styles.textGroupSecondary}`}>
           <h2 ref={title2Ref} className={`${styles.title} ${styles.titleMedium}`}>
-            Ayudo a <span className={styles.accentUnderline}>agencias y empresas</span> a
+            Ayudo a <HighlightText>agencias y empresas</HighlightText> a
             generar más oportunidades de negocio mediante{' '}
-            <span className={styles.accentUnderline}>Paid Media, analítica y automatización</span>.
+            Paid Media, analítica y automatización.
           </h2>
         </div>
       </div>

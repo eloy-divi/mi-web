@@ -1,0 +1,46 @@
+.section {
+  position: relative;
+  width: 100%;
+}
+
+/* clip-path oculta TODO el elemento al que se aplica, incluido su propio
+   fondo — así que la parte del frame aún no revelada dejaría pasar lo que
+   haya detrás (la página en blanco + DotGrid) en vez de mostrar algo
+   sólido, leyéndose como un hueco. Este backdrop es un hermano sin
+   clip-path, del mismo tamaño que el frame, que rellena esa zona con un
+   color continuo mientras la imagen se va revelando encima. */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--color-secondary);
+}
+
+.frame {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: clamp(700px, 130vh, 1700px);
+  overflow: hidden;
+  background: var(--color-secondary);
+  /* Estado inicial (sin JS / antes de que el efecto monte el
+     ScrollTrigger): completamente oculta, en vez de un rectángulo con
+     esquinas rectas, para que no haya un parpadeo de la imagen entera
+     visible antes de que arranque la revelación en "escalera". */
+  clip-path: inset(100% 0 0 0);
+}
+
+.imageWrap {
+  /* Más alta que el frame (60px de margen arriba y abajo) para que el
+     parallax (±50px en Y vía GSAP) nunca deje huecos visibles al
+     desplazar la imagen dentro del frame recortado. */
+  position: absolute;
+  top: -60px;
+  bottom: -60px;
+  left: 0;
+  right: 0;
+}
+
+.image {
+  object-fit: cover;
+}

@@ -1,6 +1,12 @@
 .canvas {
   position: fixed;
   inset: 0;
-  z-index: 0;
+  /* Negativo, no 0: el transform que ScrollSmoother aplica a
+     #smooth-content lo convierte en su propio contexto de apilamiento,
+     tratado como z-index:0 para comparar con este canvas — con el mismo
+     valor, el orden del DOM decide, y este canvas (en #fixed-layer, que va
+     después de #smooth-wrapper) ganaba y quedaba por delante de todo el
+     contenido. En negativo queda inequívocamente detrás. */
+  z-index: -1;
   pointer-events: none;
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { gsap } from 'gsap';
 
@@ -26,6 +27,14 @@ export default function FloatingMenu() {
   const [showLinks, setShowLinks] = useState(false);
   const timelineRef = useRef(null);
   const isOpenRef = useRef(false);
+  // Portal a #fixed-layer (fuera de #smooth-content): con ScrollSmoother
+  // activo, este menú fixed dejaría de estarlo si se quedara dentro del
+  // contenido transformado.
+  const [portalTarget, setPortalTarget] = useState(null);
+
+  useEffect(() => {
+    setPortalTarget(document.getElementById('fixed-layer'));
+  }, []);
 
   useEffect(() => {
     isOpenRef.current = isOpen;
@@ -35,9 +44,12 @@ export default function FloatingMenu() {
   // transform por CSS) para que siga centrado aunque el ancho del panel
   // cambie al abrir/cerrar (ver comentario en FloatingMenu.module.css).
   useEffect(() => {
+    // No corre hasta que el portal a #fixed-layer ha montado de verdad:
+    // antes de eso wrapperRef/circleRef todavía no apuntan a ningún nodo.
+    if (!portalTarget) return;
     gsap.set(wrapperRef.current, { xPercent: -50, y: 16 });
     gsap.set(circleRef.current, { xPercent: -50, scale: 0, transformOrigin: '50% 100%' });
-  }, []);
+  }, [portalTarget]);
 
   // El menú aparece al superar un pequeño umbral de scroll (no en el primer
   // píxel, para que no salte de golpe) y vuelve a ocultarse si se sube de
@@ -147,7 +159,9 @@ export default function FloatingMenu() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
-  return (
+  if (!portalTarget) return null;
+
+  return createPortal(
     <div ref={wrapperRef} className={styles.wrapper}>
       <div
         ref={panelRef}
@@ -188,6 +202,7 @@ export default function FloatingMenu() {
           </span>
         </button>
       </div>
-    </div>
+    </div>,
+    portalTarget,
   );
 }

@@ -1,117 +1,93 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import Image from 'next/image';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
+import useFadeInView from '@/hooks/useFadeInView';
+import useLinesReveal from '@/hooks/useLinesReveal';
 import styles from './PresentationSection.module.css';
-
-gsap.registerPlugin(ScrollTrigger);
-
-// Nº de peldaños del borde superior y separación (en progreso 0-1) entre el
-// arranque de la revelación de cada uno: cuanto más grande el delay, más
-// "escalonada" se ve la transición. El retraso de cada columna se mide por
-// su distancia a la columna central, así que el escalón del medio se
-// revela primero y el efecto se expande hacia los dos lados a la vez.
-const COLUMNS = 5;
-const CENTER_COLUMN = Math.floor(COLUMNS / 2);
-const MAX_DISTANCE = Math.max(CENTER_COLUMN, COLUMNS - 1 - CENTER_COLUMN);
-const COLUMN_DELAY = 0.12;
-
-// Construye un clip-path poligonal con un borde superior en forma de
-// escalera a partir de un progreso 0 (oculto del todo) a 1 (rectángulo
-// recto, imagen visible entera). Cada columna tiene su propio progreso
-// local, desfasado según su distancia al centro, así que a medio camino
-// las columnas quedan a alturas distintas -> silueta de escalones que
-// crece desde el centro hacia los bordes.
-function buildStairClipPath(progress) {
-  const totalDelay = MAX_DISTANCE * COLUMN_DELAY;
-  const colWidth = 100 / COLUMNS;
-  const ys = [];
-  for (let i = 0; i < COLUMNS; i += 1) {
-    const delay = Math.abs(i - CENTER_COLUMN) * COLUMN_DELAY;
-    const local = gsap.utils.clamp(0, 1, (progress - delay) / (1 - totalDelay));
-    ys.push(100 * (1 - local));
-  }
-
-  const points = ['0% 100%'];
-  for (let i = 0; i < COLUMNS; i += 1) {
-    const xStart = i * colWidth;
-    const xEnd = (i + 1) * colWidth;
-    points.push(`${xStart}% ${ys[i]}%`);
-    points.push(`${xEnd}% ${ys[i]}%`);
-  }
-  points.push('100% 100%');
-
-  return `polygon(${points.join(', ')})`;
-}
 
 export default function PresentationSection() {
   const sectionRef = useRef(null);
-  const frameRef = useRef(null);
-  const imageWrapRef = useRef(null);
+  const imageOneRef = useRef(null);
+  const contentRef = useRef(null);
+  const imageTwoRef = useRef(null);
+  const eyebrowRef = useRef(null);
+  const titleRef = useRef(null);
+  const paragraph1Ref = useRef(null);
+  const paragraph2Ref = useRef(null);
+  const paragraph3Ref = useRef(null);
 
-  useEffect(() => {
-    const section = sectionRef.current;
-    const frame = frameRef.current;
-    const imageWrap = imageWrapRef.current;
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Cada imagen hace fade (solo opacity) por su cuenta en cuanto ELLA entra
+  // en el viewport, no cuando lo hace la sección: como están a distinta
+  // altura (imageOne más abajo, imageTwo más arriba), no se disparan a la
+  // vez.
+  useFadeInView(imageOneRef);
+  useFadeInView(imageTwoRef);
 
-    if (reduceMotion) {
-      frame.style.clipPath = buildStairClipPath(1);
-      return undefined;
-    }
+  // La sensación de "acercamiento" al texto ya no es un ScrollTrigger
+  // manual: la lleva ScrollSmoother (ver SmoothScrollProvider), vía el
+  // atributo data-speed en el JSX de abajo. Con effects:true, cualquier
+  // elemento con data-speed > 1 se mueve más rápido que el scroll normal
+  // mientras atraviesa el viewport, adelantándose al resto del contenido.
 
-    const ctx = gsap.context(() => {
-      ScrollTrigger.create({
-        trigger: section,
-        start: 'top 90%',
-        // Distancia fija (en alturas de viewport) desde el start, en vez de
-        // una posición compuesta tipo 'center top+=X%': es la forma estándar
-        // de GSAP para un offset relativo y evita ambigüedades al combinar
-        // una palabra clave con un porcentaje en el mismo string.
-        end: () => `+=${window.innerHeight * 2}`,
-        onUpdate: (self) => {
-          frame.style.clipPath = buildStairClipPath(self.progress);
-        },
-      });
-
-      // Parallax: la imagen se mueve más despacio que el resto del scroll
-      // (recorre menos distancia que la propia sección), dando sensación
-      // de profundidad.
-      gsap.fromTo(
-        imageWrap,
-        { y: -50 },
-        {
-          y: 50,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: section,
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: 0.6,
-          },
-        },
-      );
-    }, section);
-
-    return () => ctx.revert();
-  }, []);
+  // Mismo efecto que el segundo título del Hero (líneas bajo máscara que
+  // suben a su sitio), aplicado en orden: eyebrow -> título -> párrafos.
+  // Cada párrafo se pasa por separado (no el contenedor .body entero):
+  // SplitText reparte en líneas el CONTENIDO de cada elemento que recibe,
+  // así que partir el bloque completo de un tirón fusionaba las líneas de
+  // los 3 <p> en una sola secuencia y se comía el margen entre párrafos.
+  //
+  // El trigger es contentRef, no sectionRef: la sección entera es mucho más
+  // alta que el bloque de texto (las imágenes se salen por arriba/abajo de
+  // ella), así que disparar en cuanto la sección asomaba dejaba el texto
+  // revelado casi en el borde de la pantalla, apenas visible.
+  useLinesReveal(contentRef, [eyebrowRef, titleRef, paragraph1Ref, paragraph2Ref, paragraph3Ref]);
 
   return (
     <section ref={sectionRef} className={styles.section}>
-      <div className={styles.backdrop} aria-hidden="true" />
-      <div ref={frameRef} className={styles.frame}>
-        <div ref={imageWrapRef} className={styles.imageWrap}>
-          <Image
-            src="/images/presentacion.jpg"
-            alt="Presentación"
-            fill
-            sizes="100vw"
-            className={styles.image}
-          />
+      <div ref={imageOneRef} className={styles.imageOne} data-speed="1.3">
+        <Image
+          src="/images/presentacion.jpg"
+          alt="Eloy Blanco trabajando"
+          fill
+          sizes="(max-width: 860px) 90vw, 32vw"
+          className={styles.image}
+        />
+      </div>
+
+      <div ref={contentRef} className={styles.content} data-speed="1">
+        <p ref={eyebrowRef} className={styles.eyebrow}>El arte del marketing.</p>
+        <h2 ref={titleRef} className={styles.title}>Storytelling</h2>
+        <div className={styles.body}>
+          <p ref={paragraph1Ref}>
+            Texto de ejemplo: llevo varios años ayudando a agencias y empresas a
+            ordenar su publicidad digital y a convertir datos dispersos en
+            decisiones claras. Este párrafo es un placeholder para probar cómo
+            se comporta el layout con un bloque de longitud real.
+          </p>
+          <p ref={paragraph2Ref}>
+            Combino Paid Media, analítica y automatización para que cada euro
+            invertido tenga un porqué. En vez de mirar cada canal por separado,
+            construyo el hilo que conecta el anuncio con el dato y el dato con
+            la siguiente decisión.
+          </p>
+          <p ref={paragraph3Ref}>
+            El resultado no es una plantilla cerrada, sino un sistema que se
+            adapta al negocio: paneles a medida, automatizaciones de reporting y
+            una forma de trabajar que prioriza lo que de verdad mueve la aguja.
+          </p>
         </div>
+      </div>
+
+      <div ref={imageTwoRef} className={styles.imageTwo} data-speed="1.3">
+        <Image
+          src="/images/presentacion2.jpg"
+          alt="Detalle de trabajo"
+          fill
+          sizes="(max-width: 860px) 90vw, 32vw"
+          className={styles.image}
+        />
       </div>
     </section>
   );

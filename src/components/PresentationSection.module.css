@@ -1,46 +1,110 @@
 .section {
   position: relative;
   width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: 'imageOne content imageTwo';
+  align-items: start;
+  justify-items: center;
+  column-gap: clamp(16px, 3vw, 48px);
+  padding: clamp(64px, 10vw, 140px) clamp(20px, 5vw, 64px);
 }
 
-/* clip-path oculta TODO el elemento al que se aplica, incluido su propio
-   fondo — así que la parte del frame aún no revelada dejaría pasar lo que
-   haya detrás (la página en blanco + DotGrid) en vez de mostrar algo
-   sólido, leyéndose como un hueco. Este backdrop es un hermano sin
-   clip-path, del mismo tamaño que el frame, que rellena esa zona con un
-   color continuo mientras la imagen se va revelando encima. */
-.backdrop {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background: var(--color-secondary);
-}
-
-.frame {
+/* Orden de "avance" vertical, de más adelantado a más retrasado:
+   texto (arriba del todo) -> imageTwo (derecha) -> imageOne (izquierda,
+   la más abajo). imageOne además es la más alta de las dos, para que
+   sobresalga por abajo más que imageTwo. */
+.imageOne {
+  grid-area: imageOne;
   position: relative;
-  z-index: 1;
   width: 100%;
-  height: clamp(700px, 130vh, 1700px);
+  max-width: 231px;
+  aspect-ratio: 3 / 5;
+  border-radius: clamp(16px, 2.5vw, 32px);
   overflow: hidden;
-  background: var(--color-secondary);
-  /* Estado inicial (sin JS / antes de que el efecto monte el
-     ScrollTrigger): completamente oculta, en vez de un rectángulo con
-     esquinas rectas, para que no haya un parpadeo de la imagen entera
-     visible antes de que arranque la revelación en "escalera". */
-  clip-path: inset(100% 0 0 0);
+  margin-top: 24%;
 }
 
-.imageWrap {
-  /* Más alta que el frame (60px de margen arriba y abajo) para que el
-     parallax (±50px en Y vía GSAP) nunca deje huecos visibles al
-     desplazar la imagen dentro del frame recortado. */
-  position: absolute;
-  top: -60px;
-  bottom: -60px;
-  left: 0;
-  right: 0;
+.imageTwo {
+  grid-area: imageTwo;
+  position: relative;
+  width: 100%;
+  max-width: 231px;
+  aspect-ratio: 4 / 5;
+  border-radius: clamp(16px, 2.5vw, 32px);
+  overflow: hidden;
+  margin-top: 10%;
 }
 
 .image {
   object-fit: cover;
+}
+
+.content {
+  grid-area: content;
+  width: 100%;
+  max-width: 400px;
+  margin-top: 0;
+}
+
+.eyebrow {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--color-primary);
+  margin: 0 0 4px;
+}
+
+.title {
+  font-family: var(--font-heading);
+  font-size: clamp(32px, 5vw, 64px);
+  font-weight: 300;
+  letter-spacing: -1px;
+  text-align: center;
+  margin: 0 0 32px;
+}
+
+.body p {
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--color-primary);
+  margin: 0 0 20px;
+}
+
+.body p:last-child {
+  margin-bottom: 0;
+}
+
+/* Por debajo de este ancho, las dos imágenes y el texto se apilan en una
+   sola columna. El orden mobile (imagen 1 -> texto -> imagen 2) se logra
+   reasignando las grid-template-areas, no reordenando el DOM: cada
+   elemento ya está anclado a su área por nombre. */
+@media (max-width: 860px) {
+  .section {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'imageOne'
+      'content'
+      'imageTwo';
+    row-gap: 32px;
+  }
+
+  .imageOne,
+  .imageTwo {
+    margin-top: 0;
+    /* En desktop van a un ancho fijo reducido (231px); en móvil ocupan el
+       ancho completo de su columna (que ya respeta el padding lateral de
+       .section como margen natural). */
+    max-width: 100%;
+  }
+
+  /* El texto, en cambio, gana margen extra respecto al padding de .section
+     para que no ocupe todo el ancho igual que las imágenes. */
+  .content {
+    padding: 0 clamp(12px, 4vw, 28px);
+  }
 }

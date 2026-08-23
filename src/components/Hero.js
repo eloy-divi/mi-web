@@ -182,27 +182,62 @@ export default function Hero() {
     const buildTitle2Tween = (splitInstance) => {
       title2Tweens.forEach((t) => t.kill());
       markTweens.forEach((t) => t.kill());
-      const tween = scrollTlRef.to(splitInstance.lines, {
-        yPercent: 0,
-        duration: 0.4,
-        ease: 'none',
-        stagger: 0.04,
-      }, 0.3);
-      title2Tweens = [tween];
+
+      const lines = splitInstance.lines;
+      const revealStart = 0.3;
+      const revealDuration = 0.4;
+      const revealStagger = 0.04;
+      const revealEnd = revealStart + revealDuration + (lines.length - 1) * revealStagger;
 
       // El rotulador se "pinta" de izquierda a derecha (0 -> 1) justo
       // después de que las líneas de arriba terminan de revelarse
       // (0.3 + 0.4 = 0.7), no a la vez que el texto.
+      const markStart = 0.7;
+      const markDuration = 0.25;
+      const markEnd = markStart + markDuration;
+
+      // Hueco de lectura antes de que el texto empiece a desaparecer: sin
+      // esto, la desaparición arrancaba justo al terminar de revelarse, sin
+      // tiempo para leerlo.
+      const holdDuration = 0.5;
+      const hideStart = Math.max(revealEnd, markEnd) + holdDuration;
+      const hideDuration = 0.4;
+      const hideStagger = 0.04;
+
+      const revealTween = scrollTlRef.to(lines, {
+        yPercent: 0,
+        duration: revealDuration,
+        ease: 'none',
+        stagger: revealStagger,
+      }, revealStart);
+
+      // Desaparece con la misma animación (mismas duración/stagger/ease)
+      // que usa para aparecer, continuando hacia arriba en vez de volver
+      // hacia abajo: sigue el mismo sentido de la revelación (100 -> 0),
+      // solo que un tramo más allá (0 -> -100), saliendo por arriba de su
+      // máscara.
+      const hideTween = scrollTlRef.to(lines, {
+        yPercent: -100,
+        duration: hideDuration,
+        ease: 'none',
+        stagger: hideStagger,
+      }, hideStart);
+
+      title2Tweens = [revealTween, hideTween];
+
+      // El trazo del rotulador se queda dibujado (no se retira cuando el
+      // texto desaparece).
       const markEls = getMarkEls();
       gsap.set(markEls, { '--mark-progress': 0 });
       const markTween = scrollTlRef.to(markEls, {
         '--mark-progress': 1,
-        duration: 0.25,
+        duration: markDuration,
         ease: 'none',
-      }, 0.7);
+      }, markStart);
+
       markTweens = [markTween];
 
-      return tween;
+      return revealTween;
     };
     const title2Split = SplitText.create(title2Ref.current, {
       type: 'lines',
@@ -258,11 +293,30 @@ export default function Hero() {
         // progreso 0 captura el valor "from" en ese instante y lo reimpone
         // en cada refresh, pisando la animación de entrada todavía en curso.
         const buildScrollTimeline = () => {
+          // La coreografía (fade de iconos, cambio de título, trazo del
+          // rotulador) está definida en segundos de timeline fijos, no en
+          // fracciones de scroll: da igual el pixelaje del pin, siempre se
+          // recorre la misma. Por eso, con el mismo "+=60%" en móvil que en
+          // desktop, el usuario tiene que hacer mucho más scroll (relativo al
+          // contenido, más pequeño) para atravesar el pin, y esa sección se
+          // siente como un hueco vacío antes de llegar a la siguiente. En
+          // pantallas estrechas se acorta la distancia de scroll del pin para
+          // que la transición a PresentationSection sea más próxima, como en
+          // la referencia.
+          const isNarrow = window.innerWidth <= 700;
+          // Se dobla respecto al valor "base" (35%/60%) porque
+          // buildTitle2Tween añade un hueco de lectura + la desaparición del
+          // segundo título, que juntos suman aprox. tanto contenido de
+          // timeline como el que había antes (fade de iconos + reveal +
+          // rotulador) — así cada fase mantiene el mismo ritmo físico de
+          // scroll de antes y el hueco/desaparición nuevos se llevan
+          // justo el scroll extra añadido, en vez de comprimir todo lo demás.
+          const end = isNarrow ? '+=70%' : '+=120%';
           const scrollTl = gsap.timeline({
             scrollTrigger: {
               trigger: section,
               start: 'top top',
-              end: '+=60%',
+              end,
               scrub: 0.6,
               pin: true,
               anticipatePin: 1,

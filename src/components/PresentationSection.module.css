@@ -63,6 +63,7 @@
   font-size: clamp(32px, 5vw, 64px);
   font-weight: 300;
   letter-spacing: -1px;
+  line-height: 1;
   text-align: center;
   margin: 0 0 32px;
 }
@@ -80,31 +81,55 @@
 }
 
 /* Por debajo de este ancho, las dos imágenes y el texto se apilan en una
-   sola columna. El orden mobile (imagen 1 -> texto -> imagen 2) se logra
-   reasignando las grid-template-areas, no reordenando el DOM: cada
-   elemento ya está anclado a su área por nombre. */
+   sola columna. El orden mobile (imagen derecha -> texto -> imagen
+   izquierda) se logra reasignando las grid-template-areas, no reordenando
+   el DOM: cada elemento ya está anclado a su área por nombre. */
 @media (max-width: 860px) {
   .section {
     grid-template-columns: 1fr;
     grid-template-areas:
-      'imageOne'
+      'imageTwo'
       'content'
-      'imageTwo';
+      'imageOne';
     row-gap: 32px;
   }
 
   .imageOne,
   .imageTwo {
     margin-top: 0;
-    /* En desktop van a un ancho fijo reducido (231px); en móvil ocupan el
-       ancho completo de su columna (que ya respeta el padding lateral de
-       .section como margen natural). */
+  }
+
+  .imageOne {
+    /* En desktop va a un ancho fijo reducido (231px); en móvil ocupa el
+       ancho completo de su columna hasta un máximo de 520px. */
+    width: 100%;
+    max-width: 520px;
+  }
+
+  .imageTwo {
+    /* En desktop va a un ancho fijo reducido (231px) con aspect-ratio 4/5;
+       en móvil ocupa el ancho completo de su columna y pasa a cuadrada. */
     max-width: 100%;
+    aspect-ratio: 1 / 1;
   }
 
   /* El texto, en cambio, gana margen extra respecto al padding de .section
      para que no ocupe todo el ancho igual que las imágenes. */
   .content {
     padding: 0 clamp(12px, 4vw, 28px);
+  }
+
+  /* En desktop, clamp(32px, 5vw, 64px) da la misma sensación de tamaño
+     porque 5vw crece con el ancho de pantalla completo. En móvil, 5vw del
+     ancho de un teléfono es menor que el suelo de 32px, así que el título
+     se queda pegado en ese mínimo y pierde peso frente al eyebrow. Se sube
+     el suelo (y el preferido, en vw) para recuperar la misma proporción
+     título/eyebrow que en desktop. */
+  .eyebrow {
+    font-size: 10px;
+  }
+
+  .title {
+    font-size: clamp(44px, 12vw, 64px);
   }
 }

@@ -5,6 +5,14 @@
   --color-accent: #FADE2B;
   --color-inverse: #ffffff;
 
+  /* Mismo gris que --color-secondary, en tripleta RGB: hace falta para
+     poder bajar su opacidad con rgba() en fondos/bordes sutiles (un CSS var
+     hexadecimal no se puede componer con rgba() directamente). */
+  --color-secondary-rgb: 217, 217, 217;
+  /* Mismo amarillo que --color-accent, en tripleta RGB: para el tinte de
+     hover de ProjectsArchive (accent al 30% o menos de opacidad). */
+  --color-accent-rgb: 250, 222, 43;
+
   /* --font-heading y --font-body las inyecta next/font/google (ver fonts.js)
      mediante las clases .variable aplicadas al <html> en layout.js */
 }

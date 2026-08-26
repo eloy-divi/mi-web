@@ -9,7 +9,7 @@ const SPACING = 26;
 const INFLUENCE_RADIUS = 140;
 const MAX_DISPLACEMENT = 18;
 const LERP_SPEED = 0.15;
-const OPACITY = 0.3;
+const OPACITY = 0;
 const LINE_WIDTH = 1;
 
 export default function DotGrid() {

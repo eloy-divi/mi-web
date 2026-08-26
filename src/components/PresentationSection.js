@@ -48,8 +48,8 @@ export default function PresentationSection() {
     <section ref={sectionRef} className={styles.section}>
       <div ref={imageOneRef} className={styles.imageOne} data-speed="1.3">
         <Image
-          src="/images/presentacion.jpg"
-          alt="Eloy Blanco trabajando"
+          src="/images/presentacion2.jpg"
+          alt="Detalle de trabajo"
           fill
           sizes="(max-width: 860px) 90vw, 32vw"
           className={styles.image}
@@ -82,8 +82,8 @@ export default function PresentationSection() {
 
       <div ref={imageTwoRef} className={styles.imageTwo} data-speed="1.3">
         <Image
-          src="/images/presentacion2.jpg"
-          alt="Detalle de trabajo"
+          src="/images/presentacion.jpg"
+          alt="Eloy Blanco trabajando"
           fill
           sizes="(max-width: 860px) 90vw, 32vw"
           className={styles.image}

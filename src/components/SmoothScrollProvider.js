@@ -25,6 +25,12 @@ export default function SmoothScrollProvider({ children }) {
       wrapper: '#smooth-wrapper',
       content: '#smooth-content',
       smooth: 1.5,
+      // Sin esto, smoothDuration da 0 en touch (ver ScrollSmoother.js) y el
+      // scroll nativo no interpola: los elementos con data-speed (effects)
+      // leen esa posición sin suavizar y dan saltos entre las ráfagas del
+      // scroll táctil. Un valor bajo mantiene la sensación de scroll nativo
+      // pero deja que el parallax viaje sobre una posición interpolada.
+      smoothTouch: 0.2,
       effects: true,
     });
 

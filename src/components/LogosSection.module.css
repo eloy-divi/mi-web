@@ -1,0 +1,109 @@
+.section {
+  width: 100%;
+  padding: clamp(64px, 10vw, 120px) 0 clamp(24px, 4vw, 40px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(40px, 6vw, 64px);
+}
+
+.heading {
+  max-width: 720px;
+  padding: 0 24px;
+}
+
+.eyebrow {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--color-primary);
+  margin: 0 0 4px;
+}
+
+.title {
+  font-family: var(--font-heading);
+  font-weight: 300;
+  font-size: clamp(26px, 3vw, 40px);
+  letter-spacing: -1px;
+  line-height: 1;
+  text-align: center;
+  margin: 0;
+}
+
+.marquee {
+  width: 100%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+}
+
+.track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  animation: scroll 28s linear infinite;
+}
+
+.track:hover {
+  animation-play-state: paused;
+}
+
+.logo {
+  flex: none;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: clamp(16px, 2vw, 20px);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  opacity: 0.45;
+  padding: 0 clamp(28px, 4vw, 56px);
+  white-space: nowrap;
+}
+
+@keyframes scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    animation: none;
+    overflow-x: auto;
+  }
+}
+
+/* Mismo ajuste que PresentationSection: clamp(32px, 5vw, 64px) se queda
+   pegado en el suelo (32px) en móvil porque 5vw del ancho de un teléfono es
+   menor que ese mínimo, así que el título pierde peso frente al eyebrow.
+   Se sube el suelo (y el preferido, en vw) para recuperar la proporción. */
+@media (max-width: 860px) {
+  .eyebrow {
+    font-size: 10px;
+  }
+
+  .title {
+    font-size: clamp(28px, 8vw, 40px);
+  }
+}
+
+/* Prueba: en desktop el bloque de heading se ancla a la izquierda en vez de
+   centrado, para ver cómo queda frente al resto de la sección (que sigue
+   centrada). */
+@media (min-width: 861px) {
+  .section {
+    align-items: flex-start;
+  }
+
+  .heading {
+    padding-left: clamp(20px, 5vw, 64px);
+  }
+
+  .eyebrow,
+  .title {
+    text-align: left;
+  }
+}

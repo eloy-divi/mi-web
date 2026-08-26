@@ -1,0 +1,35 @@
+.section {
+  width: 100%;
+  padding: clamp(24px, 4vw, 40px) clamp(20px, 6vw, 120px);
+  display: flex;
+  justify-content: center;
+}
+
+/* El "pintado" gris -> negro es un color por palabra (ver
+   useTextPaintReveal, que reparte el texto con SplitText type:'words' y
+   anima el color de cada una). El gris base de aquí es solo el estado
+   inicial antes de que GSAP lo tome: evita un parpadeo en negro mientras
+   carga el JS. */
+.text {
+  max-width: 600px;
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 500;
+  font-size: clamp(20px, 2.6vw, 32px);
+  line-height: 1.5;
+  letter-spacing: -0.3px;
+  text-align: center;
+  color: var(--color-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .text {
+    color: var(--color-primary);
+  }
+}
+
+@media (max-width: 860px) {
+  .text {
+    max-width: 350px;
+  }
+}

@@ -1,0 +1,120 @@
+.bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(16px, 3vw, 28px) clamp(20px, 5vw, 64px);
+  /* mix-blend-mode va aquí, en el propio elemento `position: fixed`, no en
+     los hijos (logo/línea) — Chrome solo compone el blend contra el fondo
+     real de la página cuando el elemento que lo lleva es él mismo fixed;
+     puesto en un descendiente estático queda aislado en la capa del
+     propio .bar y no se ve (comprobado). Blanco + difference: la MISMA
+     barra sale negra sobre fondo blanco y blanca sobre el overlay negro,
+     sin ningún JS que decida el color según el fondo o el estado. */
+  color: var(--color-inverse);
+  mix-blend-mode: difference;
+  /* El hueco vacío de la barra no debe bloquear clics en el contenido de
+     debajo; el logo y el botón se lo reactivan por su cuenta. */
+  pointer-events: none;
+}
+
+.logo {
+  pointer-events: auto;
+  display: inline-block;
+  font-family: var(--font-heading);
+  font-size: 18px;
+  letter-spacing: -0.05em;
+  color: inherit;
+  transform: translateY(0);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.logoMain {
+  font-weight: 600;
+}
+
+.logoSuffix {
+  font-weight: 300;
+  font-size: 0.8em;
+  margin-left: 0.15em;
+}
+
+.logoHidden {
+  opacity: 0;
+  /* Al reaparecer (dejar de estar sobre el Hero), pasa de aquí a
+     translateY(0) en .logo: entra "cayendo" desde arriba en vez de solo
+     desvanecerse. */
+  transform: translateY(-16px);
+  pointer-events: none;
+}
+
+.toggle {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+}
+
+/* globals.css pone fondo/padding/radio a todos los <button> (y accent al
+   hover): este botón no lleva texto, solo las dos líneas, así que se anula
+   ese reset por completo en vez de heredarlo. */
+.toggle,
+.toggle:hover {
+  background: none;
+  color: inherit;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+}
+
+.line {
+  width: 24px;
+  height: 2px;
+  background: currentColor;
+  transform-origin: center;
+}
+
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 0;
+  overflow: hidden;
+  background: var(--color-primary);
+  z-index: 55;
+  pointer-events: none;
+}
+
+.overlayOpen {
+  pointer-events: auto;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 2vw, 16px);
+  padding: clamp(100px, 16vw, 160px) clamp(20px, 5vw, 64px) 0;
+}
+
+.navLink {
+  font-family: var(--font-heading);
+  font-weight: 300;
+  font-size: clamp(32px, 7vw, 72px);
+  letter-spacing: -0.02em;
+  color: var(--color-inverse);
+  text-decoration: none;
+}
+
+.navLink:hover {
+  color: var(--color-accent);
+}

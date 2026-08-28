@@ -450,7 +450,7 @@ export default function Hero() {
   }, []);
 
   return (
-    <section ref={sectionRef} className={styles.hero}>
+    <section ref={sectionRef} id="hero-section" className={styles.hero}>
       <div ref={fieldRef} className={styles.field} aria-hidden="true">
         <div className={styles.ring} ref={ringRef}>
           {ICONS.map((name, i) => (

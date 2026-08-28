@@ -1,12 +1,12 @@
 import Link from "next/link";
 import styles from "./page.module.css";
 import AnimateHeadingsByPhrase from "../components/AnimateHeadingsByPhrase";
-import FloatingMenu from "../components/FloatingMenu";
+import Menu from "../components/Menu";
 
 export default function NotFound() {
   return (
     <>
-      <FloatingMenu />
+      <Menu />
       <section className={styles.homeSection}>
         <div className={styles.homeContent}>
           <h1 className={styles.titleHome} data-split-phrases>Página no encontrada</h1>

@@ -43,9 +43,9 @@ export default function RootLayout({ children }) {
         {/* Fuera de #smooth-wrapper a propósito: ScrollSmoother transforma
             #smooth-content para suavizar el scroll, y un transform en un
             ancestro rompe `position: fixed` en sus descendientes (pasan a
-            comportarse como `position: absolute` respecto a él). DotGrid y
-            FloatingMenu, que sí deben quedarse fijos al viewport, hacen
-            portal aquí en vez de renderizarse dentro de {children}. */}
+            comportarse como `position: absolute` respecto a él). DotGrid,
+            que sí debe quedarse fijo al viewport, hace portal aquí en vez
+            de renderizarse dentro de {children}. */}
         <div id="fixed-layer" />
       </body>
     </html>

@@ -12,9 +12,9 @@ gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
  * lo inicializa. ScrollSmoother aplica un transform al #smooth-content para
  * suavizar el scroll — por eso cualquier `position: fixed` que quede DENTRO
  * de él deja de comportarse como fijo respecto al viewport (el transform
- * en un ancestro lo convierte en su containing block). DotGrid y
- * FloatingMenu esquivan esto haciendo portal a #fixed-layer, un nodo
- * hermano de este wrapper (ver layout.js).
+ * en un ancestro lo convierte en su containing block). DotGrid esquiva
+ * esto haciendo portal a #fixed-layer, un nodo hermano de este wrapper
+ * (ver layout.js).
  */
 export default function SmoothScrollProvider({ children }) {
   useEffect(() => {

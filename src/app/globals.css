@@ -27,6 +27,19 @@ body {
   line-height: 1.5;
 }
 
+/* El fondo de <body> de arriba se pinta como "canvas" de la página (un
+   comportamiento del navegador: si ni html ni body tienen otro elemento que
+   establezca su propia capa de pintado, ese fondo se promociona al lienzo
+   raíz) y mix-blend-mode NO se mezcla con ese lienzo — solo con fondos
+   pintados como una caja normal. Menu.js usa mix-blend-mode: difference
+   para que el logo/icono se vean en negro sobre el sitio y en blanco sobre
+   su propio overlay, así que #smooth-wrapper (que cubre toda la página)
+   necesita este mismo color pintado explícitamente, o el truco no tiene
+   contra qué mezclarse. */
+#smooth-wrapper {
+  background: var(--color-inverse);
+}
+
 /* -- Sistema de diseño: tipografía base ----------------------------------- */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-heading);

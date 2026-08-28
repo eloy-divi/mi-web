@@ -1,5 +1,5 @@
 import DotGrid from "../../components/DotGrid";
-import FloatingMenu from "../../components/FloatingMenu";
+import Menu from "../../components/Menu";
 import Hero from "../../components/Hero";
 import PresentationSection from "../../components/PresentationSection";
 import LogosSection from "../../components/LogosSection";
@@ -10,7 +10,7 @@ export default function Inicio() {
   return (
     <>
       <DotGrid />
-      <FloatingMenu />
+      <Menu />
       <Hero />
       <PresentationSection />
       <LogosSection />

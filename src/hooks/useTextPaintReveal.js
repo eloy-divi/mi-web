@@ -39,9 +39,15 @@ export default function useTextPaintReveal(sectionRef, textRef, iconRef, {
     const icon = iconRef?.current;
     if (!section || !text) return undefined;
 
-    const rootStyles = getComputedStyle(document.documentElement);
-    const paintedColor = rootStyles.getPropertyValue('--color-primary').trim();
-    const unpaintedColor = rootStyles.getPropertyValue('--color-secondary').trim();
+    // Se lee del propio section (no de :root): así una sección puede pintar
+    // en otros colores (p. ej. sobre fondo oscuro) solo con CSS, definiendo
+    // --text-paint-color / --text-paint-unpainted-color localmente — si no
+    // los define, caen a los --color-primary/--color-secondary globales.
+    const sectionStyles = getComputedStyle(section);
+    const paintedColor = sectionStyles.getPropertyValue('--text-paint-color').trim()
+      || sectionStyles.getPropertyValue('--color-primary').trim();
+    const unpaintedColor = sectionStyles.getPropertyValue('--text-paint-unpainted-color').trim()
+      || sectionStyles.getPropertyValue('--color-secondary').trim();
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     // Se reconstruye en cada (re)split: autoSplit puede volver a repartir las

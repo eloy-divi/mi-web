@@ -7,7 +7,7 @@
   align-items: start;
   justify-items: center;
   column-gap: clamp(16px, 3vw, 48px);
-  padding: clamp(64px, 10vw, 140px) clamp(20px, 5vw, 64px);
+  padding: clamp(64px, 10vw, 140px) clamp(20px, 5vw, 64px) clamp(24px, 4vw, 50px);
 }
 
 /* Orden de "avance" vertical, de más adelantado a más retrasado:

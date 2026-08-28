@@ -49,11 +49,12 @@
 }
 
 .titulo {
-  font-family: var(--font-heading);
+  font-family: var(--font-body);
   font-weight: 500;
-  font-size: clamp(15px, 1.6vw, 20px);
+  font-size: 15px;
   line-height: 1;
-  letter-spacing: -0.3px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
   color: var(--color-primary);
   margin: 0;
 }
@@ -94,16 +95,18 @@
 
 @media (max-width: 860px) {
   .row {
-    grid-template-columns: 36px 56px 1fr 40px;
+    grid-template-columns: 56px 1fr 40px;
     grid-template-areas:
-      'numero thumb titulo button'
-      'numero thumb servicios button';
+      'thumb titulo button'
+      'thumb servicios button';
     row-gap: 0;
   }
 
-  .numero { grid-area: numero; }
+  /* En móvil ocupaba demasiado espacio para lo que aporta; se quita solo
+     ahí (en desktop se mantiene). */
+  .numero { display: none; }
   .thumb { grid-area: thumb; width: 56px; }
-  .titulo { grid-area: titulo; font-size: clamp(14px, 3.6vw, 17px); }
+  .titulo { grid-area: titulo; font-size: 13px; }
   .servicios {
     grid-area: servicios;
     text-align: left;

@@ -166,6 +166,13 @@ export default function Hero() {
     // elementos de línea viejos. Por eso, si ya existe un scrollTl activo,
     // el propio onSplit reconstruye el tween apuntando a las líneas nuevas.
     let scrollTlRef = null;
+    // Punto de "parada" para el snap en móvil (ver más abajo, en
+    // buildScrollTimeline): fracción de progreso del scrollTl en la que el
+    // texto 2 ya está revelado y subrayado del todo, justo antes de que
+    // empiece a desaparecer. Se recalcula en buildTitle2Tween (depende de
+    // hideStart, que a su vez depende de lines.length) cada vez que se
+    // (re)construye, incluida la primera vez.
+    let snapProgress = 1;
     // Se guardan TODOS los tweens creados (no solo el último) porque un
     // resplit puede llegar antes de que el anterior haya sido reemplazado
     // por completo; matar solo "el último" dejaba tweens huérfanos vivos
@@ -236,6 +243,11 @@ export default function Hero() {
       }, markStart);
 
       markTweens = [markTween];
+
+      // hideStart / duration total del scrollTl: el instante en que el
+      // texto ya está completo (revelado + subrayado) y a punto de empezar
+      // a desaparecer, como fracción 0-1 del progreso de scroll del pin.
+      snapProgress = hideStart / scrollTlRef.duration();
 
       return revealTween;
     };
@@ -311,7 +323,27 @@ export default function Hero() {
           // rotulador) — así cada fase mantiene el mismo ritmo físico de
           // scroll de antes y el hueco/desaparición nuevos se llevan
           // justo el scroll extra añadido, en vez de comprimir todo lo demás.
-          const end = isNarrow ? '+=70%' : '+=120%';
+          const end = isNarrow ? '+=90%' : '+=120%';
+          // Solo en móvil: el scroll táctil (más brusco, por inercia) hacía
+          // que toda la coreografía se sintiera atropellada al ir ligada 1:1
+          // al scroll continuo. En vez de eso, se snappea a dos paradas: un
+          // primer scroll lleva suavemente hasta snapProgress (texto 2 ya
+          // completo y subrayado, con tiempo de leerlo) y se queda ahí; un
+          // segundo scroll continúa hasta el final del pin, dando paso a
+          // PresentationSection. snapProgress se recalcula en
+          // buildTitle2Tween (empieza en 1, así que hasta que se calcule de
+          // verdad esta primera vez no hay parada intermedia todavía).
+          const snap = isNarrow ? {
+            snapTo: (progress) => {
+              const points = [0, snapProgress, 1];
+              return points.reduce((closest, point) => (
+                Math.abs(progress - point) < Math.abs(progress - closest) ? point : closest
+              ), points[0]);
+            },
+            duration: { min: 0.2, max: 0.5 },
+            ease: 'power1.inOut',
+          } : undefined;
+
           const scrollTl = gsap.timeline({
             scrollTrigger: {
               trigger: section,
@@ -320,6 +352,7 @@ export default function Hero() {
               scrub: 0.6,
               pin: true,
               anticipatePin: 1,
+              snap,
             },
           });
 
